@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AntiGravity | Admin Terminal</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            background-color: #050810;
+        }
+        .admin-auth-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #1b0a0a, #050810 70%);
+            position: relative;
+            overflow: hidden;
+        }
+        .admin-auth-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: 
+                linear-gradient(rgba(255, 0, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 0, 0, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+            z-index: 1;
+        }
+        .admin-auth-card {
+            width: 100%;
+            max-width: 420px;
+            padding: 3rem 2.5rem;
+            background: rgba(10, 5, 5, 0.85);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 50, 50, 0.3);
+            border-top: 4px solid #ff3333;
+            box-shadow: 0 15px 40px rgba(255, 0, 0, 0.15);
+            border-radius: 12px;
+            position: relative;
+            z-index: 2;
+        }
+        .brand-text {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            color: #f8f9fa;
+            text-shadow: 0 0 10px rgba(255, 50, 50, 0.8);
+            letter-spacing: 2px;
+        }
+        .brand-text span {
+            color: #ff3333;
+        }
+        .system-message {
+            text-align: center;
+            font-family: monospace;
+            color: #ff4d4d;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            margin-bottom: 2rem;
+        }
+        .form-control {
+            background-color: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            padding: 12px 15px;
+        }
+        .form-control:focus {
+            background-color: rgba(25, 5, 5, 0.8);
+            border-color: #ff3333;
+            color: white;
+            box-shadow: 0 0 0 0.25rem rgba(255, 50, 50, 0.25);
+        }
+        .btn-admin {
+            background-color: #ff3333;
+            border: none;
+            color: white;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+        .btn-admin:hover {
+            background-color: #cc0000;
+            box-shadow: 0 0 15px rgba(255, 50, 50, 0.5);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="admin-auth-wrapper">
+        <div class="admin-auth-card fade-in">
+            <div class="brand-text">AntiGravity<span>⚡</span></div>
+            <div class="system-message">INITIALIZING SECURE TERMINAL...</div>
+            <div class="system-message mt-0" style="color: #666">RESTRICTED ACCESS ONLY</div>
+            
+            <form id="adminLoginForm">
+                <div class="mb-3">
+                    <label class="form-label text-muted small text-uppercase">Admin Identifier</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-secondary"><i class="bi bi-shield-lock text-danger"></i></span>
+                        <input type="email" class="form-control border-start-0 ps-0" id="email" required placeholder="admin@antigravity.com" value="admin@antigravity.com">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-muted small text-uppercase">Passcode</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-secondary"><i class="bi bi-key text-danger"></i></span>
+                        <input type="password" class="form-control border-start-0 ps-0" id="password" required placeholder="••••••••" value="Admin@123">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-admin w-100 py-3 fw-bold mt-2">AUTHORIZE ACCESS <i class="bi bi-box-arrow-in-right ms-2"></i></button>
+            </form>
+            
+            <div class="text-center mt-4">
+                <a href="index.html" class="text-muted text-decoration-none small"><i class="bi bi-arrow-left"></i> Return to Public Store</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Core App Logic -->
+    <script src="js/app.js"></script>
+    <script src="js/shared.js"></script>
+    <script src="js/auth.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const session = Auth.getSession();
+            if (session && session.role === 'admin') {
+                window.location.href = 'admin.html';
+            }
+            
+            document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                
+                try {
+                    Loader.show();
+                    const sessionData = Auth.login(email, password);
+                    
+                    setTimeout(() => {
+                        Loader.hide();
+                        // Verify if it's actually an admin
+                        if (sessionData.role !== 'admin') {
+                            Auth.logout();
+                            Toast.show('Access Denied. Admin privileges required.', 'error');
+                            return;
+                        }
+                        window.location.href = 'admin.html';
+                    }, 800);
+                } catch (err) {
+                    Loader.hide();
+                    Toast.show(err.message, 'error');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

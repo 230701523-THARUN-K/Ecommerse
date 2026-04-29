@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AntiGravity | Welcome to the Future</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/store.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg store-navbar sticky-top py-3">
+        <div class="container-fluid px-4 px-lg-5">
+            <a class="navbar-brand brand-glow" href="index.html">AntiGravity<span>⚡</span></a>
+            
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <i class="bi bi-list text-neon fs-2"></i>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <form class="d-flex mx-auto mega-search my-3 my-lg-0" role="search" id="searchForm">
+                    <i class="bi bi-search search-icon"></i>
+                    <input class="form-control" type="search" placeholder="Search by name, brand, or category..." aria-label="Search" id="searchInput">
+                </form>
+
+                <div class="d-flex align-items-center ms-auto">
+                    <a href="profile.html#wishlist" class="nav-icon-btn">
+                        <i class="bi bi-heart"></i>
+                        <span class="badge-count" id="wishlist-count">0</span>
+                    </a>
+                    <a href="cart.html" class="nav-icon-btn ms-4">
+                        <i class="bi bi-bag"></i>
+                        <span class="badge-count" id="cart-count">0</span>
+                    </a>
+                    
+                    <a href="login.html" class="btn btn-neon ms-4" id="nav-login-link">Log In / Register</a>
+                    
+                    <div class="dropdown ms-4" id="nav-profile-dropdown" style="display: none;">
+                        <a class="nav-link dropdown-toggle text-text d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle fs-4 me-2 text-neon"></i>
+                            <span id="nav-user-name" class="fw-bold d-none d-lg-inline">Profile</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end bg-navy-light border-secondary">
+                            <li><a class="dropdown-item text-text" href="orders.html"><i class="bi bi-box me-2"></i>My Orders</a></li>
+                            <li><a class="dropdown-item text-text" href="profile.html"><i class="bi bi-person-gear me-2"></i>Settings</a></li>
+                            <li><hr class="dropdown-divider border-secondary"></li>
+                            <li><a class="dropdown-item text-danger" href="#" onclick="Auth.logout()"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+
+
+    <!-- Hero Carousel -->
+    <div id="heroCarousel" class="carousel slide hero-carousel" data-bs-ride="carousel">
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+            <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+        </div>
+        <div class="carousel-inner">
+            <div class="carousel-item active" style="background-image: url('https://picsum.photos/seed/bg1/1920/600');">
+                <div class="carousel-caption">
+                    <h2 class="text-uppercase" style="letter-spacing: 2px;">Welcome to the Future</h2>
+                    <p class="fs-5 text-neon">Discover gear that breaks gravity.</p>
+                </div>
+            </div>
+            <div class="carousel-item" style="background-image: url('https://picsum.photos/seed/bg2/1920/600');">
+                <div class="carousel-caption">
+                    <h2 class="text-uppercase" style="letter-spacing: 2px;">Neon Sales Event</h2>
+                    <p class="fs-5 text-gold">Up to 60% off on all clothing.</p>
+                </div>
+            </div>
+            <div class="carousel-item" style="background-image: url('https://picsum.photos/seed/bg3/1920/600');">
+                <div class="carousel-caption">
+                    <h2 class="text-uppercase" style="letter-spacing: 2px;">Next Gen Audio</h2>
+                    <p class="fs-5 text-text">Experience sound like never before.</p>
+                </div>
+            </div>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>
+
+    <div class="container-fluid px-4 px-lg-5 my-5">
+        
+        <!-- Trending Now -->
+        <div class="mb-5">
+            <h3 class="mb-4 d-flex align-items-center">
+                <i class="bi bi-fire text-neon me-2 fs-2"></i> Trending Now
+            </h3>
+            <div class="scroll-row" id="trendingProducts">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+
+        <!-- Top Deals -->
+        <div class="mb-5">
+            <h3 class="mb-4 d-flex align-items-center">
+                <i class="bi bi-tag-fill text-gold me-2 fs-2"></i> Top Deals (>40% Off)
+            </h3>
+            <div class="scroll-row" id="topDealsProducts">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+
+        <!-- All Products List View -->
+        <div class="mb-5" id="allProductsSection">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+                <div>
+                    <h3 class="mb-1"><span id="activeCategoryTitle">All Products</span></h3>
+                    <p class="text-muted">Browse our entire collection</p>
+                </div>
+                
+                <div class="d-flex gap-3">
+                    <select id="filterCategory" class="form-select bg-navy border-secondary text-text" style="width: 200px;">
+                        <option value="All">All Categories</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Clothing">Clothing</option>
+                        <option value="Footwear">Footwear</option>
+                        <option value="Home">Home</option>
+                        <option value="Beauty">Beauty</option>
+                        <option value="Sports">Sports</option>
+                        <option value="Books">Books</option>
+                    </select>
+                    <select id="sortList" class="form-select bg-navy border-secondary text-text" style="width: 200px;">
+                        <option value="default">Sort By: Recommended</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="newest">Newest Arrivals</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- The "RecyclerView" container to render dynamic lists -->
+            <div class="row g-4" id="recyclerViewContainer">
+                <!-- Items injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container px-4 px-lg-5">
+            <div class="row g-4">
+                <div class="col-lg-4 mb-4">
+                    <a class="brand-glow text-decoration-none" href="#">AntiGravity<span>⚡</span></a>
+                    <p class="mt-3 text-muted">The future of e-commerce is here. Shop premium products with unmatched speed and security in an immersive void.</p>
+                </div>
+                <div class="col-lg-2 col-md-4 mb-4">
+                    <h5>About</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#">Our Story</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Investors</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-md-4 mb-4">
+                    <h5>Help</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#">FAQs</a></li>
+                        <li><a href="#">Shipping</a></li>
+                        <li><a href="#">Returns</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4 col-md-4 mb-4">
+                    <h5>Business</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="register.html">Sell on AntiGravity</a></li>
+                        <li><a href="#">Affiliates</a></li>
+                        <li><a href="#">Partnerships</a></li>
+                    </ul>
+                    <div class="mt-4">
+                        <i class="bi bi-facebook fs-3 me-3 text-muted" style="cursor:pointer"></i>
+                        <i class="bi bi-twitter-x fs-3 me-3 text-muted" style="cursor:pointer"></i>
+                        <i class="bi bi-instagram fs-3 text-muted" style="cursor:pointer"></i>
+                    </div>
+                </div>
+            </div>
+            <hr class="border-secondary mt-5">
+            <p class="text-center text-muted mb-0">© 2030 AntiGravity Platform. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- App Logic -->
+    <script src="js/app.js"></script>
+    <script src="js/shared.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/store.js"></script>
+</body>
+</html>

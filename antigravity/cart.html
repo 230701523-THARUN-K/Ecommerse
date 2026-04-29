@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AntiGravity | Cart</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/store.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg store-navbar sticky-top py-3">
+        <div class="container-fluid px-4 px-lg-5">
+            <a class="navbar-brand brand-glow" href="index.html">AntiGravity<span>⚡</span></a>
+            
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <i class="bi bi-list text-neon fs-2"></i>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <div class="d-flex align-items-center ms-auto">
+                    <a href="profile.html#wishlist" class="nav-icon-btn">
+                        <i class="bi bi-heart"></i>
+                        <span class="badge-count" id="wishlist-count">0</span>
+                    </a>
+                    <a href="cart.html" class="nav-icon-btn ms-4">
+                        <i class="bi bi-bag"></i>
+                        <span class="badge-count" id="cart-count">0</span>
+                    </a>
+                    <div class="dropdown ms-4" id="nav-profile-dropdown">
+                        <a class="nav-link dropdown-toggle text-text d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle fs-4 me-2 text-neon"></i>
+                            <span id="nav-user-name" class="fw-bold d-none d-lg-inline">Profile</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end bg-navy-light border-secondary">
+                            <li><a class="dropdown-item text-text" href="orders.html"><i class="bi bi-box me-2"></i>My Orders</a></li>
+                            <li><a class="dropdown-item text-text" href="profile.html"><i class="bi bi-person-gear me-2"></i>Settings</a></li>
+                            <li><hr class="dropdown-divider border-secondary"></li>
+                            <li><a class="dropdown-item text-danger" href="#" onclick="Auth.logout()"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container px-4 px-lg-5 my-5">
+        <h2 class="mb-4">Shopping Cart</h2>
+        
+        <div class="row g-5" id="cartContainer">
+            <!-- Left: Cart Items -->
+            <div class="col-lg-8">
+                <div class="glass-panel p-4" id="cartItemsList">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+            
+            <!-- Right: Order Summary -->
+            <div class="col-lg-4">
+                <div class="glass-panel p-4 sticky-top" style="top: 100px;">
+                    <h5 class="mb-4 text-neon">Order Summary</h5>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Subtotal</span>
+                        <span id="summarySubtotal">₹0</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Delivery</span>
+                        <span id="summaryDelivery">₹100</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3 text-success d-none" id="summaryDiscountRow">
+                        <span>Coupon Discount</span>
+                        <span id="summaryDiscount">-₹0</span>
+                    </div>
+                    
+                    <hr class="border-secondary">
+                    
+                    <!-- Coupon Form -->
+                    <div class="input-group mb-4">
+                        <input type="text" class="form-control" id="couponCode" placeholder="Promo code">
+                        <button class="btn btn-outline-neon" onclick="CartLogic.applyCoupon()">Apply</button>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-4">
+                        <h4 class="mb-0">Total</h4>
+                        <h4 class="text-neon mb-0" id="summaryTotal">₹0</h4>
+                    </div>
+                    
+                    <button class="btn btn-primary w-100 py-3 fw-bold fs-5" onclick="CartLogic.proceedToCheckout()" id="btnCheckout">
+                        Checkout <i class="bi bi-arrow-right ms-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Checkout Section (Hidden initially) -->
+        <div class="row g-5" id="checkoutContainer" style="display: none;">
+            <div class="col-lg-8">
+                <div class="glass-panel p-4 mb-4">
+                    <h4 class="mb-4 d-flex align-items-center">
+                        <span class="badge bg-neon text-navy me-3">1</span> Delivery Address
+                    </h4>
+                    <div id="addressList" class="row g-3 mb-3">
+                        <!-- Injected JS -->
+                    </div>
+                    <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#addressModal">+ Add New Address</button>
+                </div>
+
+                <div class="glass-panel p-4 mb-4">
+                    <h4 class="mb-4 d-flex align-items-center">
+                        <span class="badge bg-neon text-navy me-3">2</span> Select a Payment Method
+                    </h4>
+                    
+                    <!-- Amazon Style Payment Options -->
+                    <div class="payment-accordion border border-secondary rounded overflow-hidden">
+                        
+                        <!-- Credit or debit card -->
+                        <div class="payment-option border-bottom border-secondary p-3">
+                            <div class="form-check">
+                                <input class="form-check-input bg-navy-lighter" type="radio" name="paymentMethod" id="payCard" value="Credit/Debit Card" onchange="CartLogic.togglePaymentSection(this)">
+                                <label class="form-check-label fw-bold d-flex align-items-center" for="payCard">
+                                    <span class="bg-white p-1 rounded me-2 d-inline-flex align-items-center justify-content-center" style="width: 40px; height: 28px;">
+                                        <img src="https://img.icons8.com/color/48/bank-cards.png" style="max-height: 100%; max-width: 100%;" alt="Card">
+                                    </span>
+                                    Credit or debit card
+                                </label>
+                                <div class="d-flex gap-2 mt-1 mb-2">
+                                    <img src="https://img.icons8.com/color/48/visa.png" height="20" alt="Visa">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" height="15" alt="Mastercard">
+                                    <img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/American_Express_logo_%282018%29.svg" height="15" alt="Amex">
+                                </div>
+                            </div>
+                            <div class="payment-details mt-3" id="details-payCard" style="display:none; padding-left: 28px;">
+                                <div class="row g-2 mb-2">
+                                    <div class="col-sm-8"><input type="text" class="form-control form-control-sm bg-navy-lighter text-white" placeholder="Card Number"></div>
+                                    <div class="col-sm-4"><input type="text" class="form-control form-control-sm bg-navy-lighter text-white" placeholder="MM/YY"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Net Banking -->
+                        <div class="payment-option border-bottom border-secondary p-3">
+                            <div class="form-check">
+                                <input class="form-check-input bg-navy-lighter" type="radio" name="paymentMethod" id="payNetBanking" value="Net Banking" onchange="CartLogic.togglePaymentSection(this)">
+                                <label class="form-check-label fw-bold d-flex align-items-center" for="payNetBanking">
+                                    <span class="bg-white p-1 rounded me-2 d-inline-flex align-items-center justify-content-center" style="width: 40px; height: 28px;">
+                                        <img src="https://img.icons8.com/color/48/bank-building.png" style="max-height: 100%; max-width: 100%;" alt="Bank">
+                                    </span>
+                                    Net Banking
+                                </label>
+                            </div>
+                            <div class="payment-details mt-3" id="details-payNetBanking" style="display:none; padding-left: 28px;">
+                                <select class="form-select form-select-sm bg-navy-lighter text-white w-50">
+                                    <option>Choose an Option</option>
+                                    <option>HDFC Bank</option>
+                                    <option>State Bank of India</option>
+                                    <option>ICICI Bank</option>
+                                    <option>Axis Bank</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- UPI -->
+                        <div class="payment-option border-bottom border-secondary p-3">
+                            <div class="form-check">
+                                <input class="form-check-input bg-navy-lighter" type="radio" name="paymentMethod" id="payUPI" value="UPI Apps" onchange="CartLogic.togglePaymentSection(this)">
+                                <label class="form-check-label fw-bold d-flex align-items-center" for="payUPI">
+                                    <span class="bg-white p-1 rounded me-2 d-inline-flex align-items-center justify-content-center" style="width: 40px; height: 28px;">
+                                        <img src="https://upload.wikimedia.org/wikipedia/commons/e/e1/UPI-Logo-vector.svg" style="max-height: 100%; max-width: 100%;" alt="UPI">
+                                    </span>
+                                    Other UPI Apps
+                                </label>
+                            </div>
+                            <div class="payment-details mt-3" id="details-payUPI" style="display:none; padding-left: 28px;">
+                                <p class="small text-muted mb-2">Please enter your UPI ID</p>
+                                <div class="d-flex gap-2 w-75">
+                                    <input type="text" class="form-control form-control-sm bg-navy-lighter text-white" placeholder="Ex: mobileNumber@upi">
+                                    <button class="btn btn-sm btn-outline-neon">Verify</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cash On Delivery -->
+                        <div class="payment-option p-3 bg-neon-transparent">
+                            <div class="form-check">
+                                <input class="form-check-input bg-navy-lighter" type="radio" name="paymentMethod" id="payCOD" value="Cash On Delivery" checked onchange="CartLogic.togglePaymentSection(this)">
+                                <label class="form-check-label fw-bold d-flex align-items-center" for="payCOD">
+                                    <span class="bg-white p-1 rounded me-2 d-inline-flex align-items-center justify-content-center" style="width: 40px; height: 28px;">
+                                        <img src="https://img.icons8.com/color/48/cash-in-hand.png" style="max-height: 100%; max-width: 100%;" alt="Cash">
+                                    </span>
+                                    Cash On Delivery / Pay On Delivery
+                                </label>
+                            </div>
+                            <div class="payment-details mt-2" id="details-payCOD" style="display:block; padding-left: 28px;">
+                                <p class="small text-muted mb-0">Pay digitally with SMS link or cash when your order is delivered.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-end">
+                    <button class="btn btn-neon px-5 py-3 fs-5 fw-bold" onclick="CartLogic.placeOrder()">Place Order</button>
+                </div>
+            </div>
+            
+            <div class="col-lg-4" id="checkoutSummaryCol">
+                <!-- Moves summary here via JS during checkout -->
+            </div>
+        </div>
+        
+        <!-- Order Success -->
+        <div class="text-center py-5" id="successContainer" style="display: none;">
+            <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+            <h2 class="mt-4 mb-3">Order Placed Successfully!</h2>
+            <p class="text-muted fs-5 mb-4">Your order ID is <span class="text-neon fw-bold" id="successOrderId"></span></p>
+            <a href="orders.html" class="btn btn-primary px-4 py-2 me-2">Track Order</a>
+            <a href="index.html" class="btn btn-outline-secondary px-4 py-2">Continue Shopping</a>
+        </div>
+
+    </div>
+
+    <!-- Address Modal -->
+    <div class="modal fade" id="addressModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Add New Address</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <button type="button" class="btn btn-outline-neon w-100 mb-4 py-2 fw-bold" onclick="CartLogic.useLiveLocation()" id="btnLiveLocation">
+                <i class="bi bi-geo-alt-fill me-2 fs-5"></i> Use My Current Location
+            </button>
+            <div class="text-center text-muted mb-3">---------- OR ENTER MANUALLY ----------</div>
+            <form id="newAddressForm">
+                <div class="mb-3">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-control" id="addrName" required>
+                </div>
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label class="form-label">Phone</label>
+                        <input type="tel" class="form-control" id="addrPhone" required>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label class="form-label">PIN Code</label>
+                        <input type="text" class="form-control" id="addrPin" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Full Address</label>
+                    <textarea class="form-control" id="addrText" rows="3" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Save Address</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- App Logic -->
+    <script src="js/app.js"></script>
+    <script src="js/shared.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+
+</body>
+</html>

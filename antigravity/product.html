@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AntiGravity | Product</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/store.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg store-navbar sticky-top py-3">
+        <div class="container-fluid px-4 px-lg-5">
+            <a class="navbar-brand brand-glow" href="index.html">AntiGravity<span>⚡</span></a>
+            
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <i class="bi bi-list text-neon fs-2"></i>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <div class="d-flex align-items-center ms-auto">
+                    <a href="profile.html#wishlist" class="nav-icon-btn">
+                        <i class="bi bi-heart"></i>
+                        <span class="badge-count" id="wishlist-count">0</span>
+                    </a>
+                    <a href="cart.html" class="nav-icon-btn ms-4">
+                        <i class="bi bi-bag"></i>
+                        <span class="badge-count" id="cart-count">0</span>
+                    </a>
+                    <a href="login.html" class="btn btn-neon ms-4" id="nav-login-link">Log In / Register</a>
+                    
+                    <div class="dropdown ms-4" id="nav-profile-dropdown" style="display: none;">
+                        <a class="nav-link dropdown-toggle text-text d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle fs-4 me-2 text-neon"></i>
+                            <span id="nav-user-name" class="fw-bold d-none d-lg-inline">Profile</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end bg-navy-light border-secondary">
+                            <li><a class="dropdown-item text-text" href="orders.html"><i class="bi bi-box me-2"></i>My Orders</a></li>
+                            <li><a class="dropdown-item text-text" href="profile.html"><i class="bi bi-person-gear me-2"></i>Settings</a></li>
+                            <li><hr class="dropdown-divider border-secondary"></li>
+                            <li><a class="dropdown-item text-danger" href="#" onclick="Auth.logout()"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container px-4 px-lg-5 my-5" id="productContainer">
+        <!-- Content injected via JS -->
+        <div class="text-center py-5">
+            <div class="spinner-border text-neon" role="status"></div>
+        </div>
+    </div>
+
+    <!-- Similar Products -->
+    <div class="container px-4 px-lg-5 my-5">
+        <h3 class="mb-4 d-flex align-items-center">
+            <i class="bi bi-stars text-neon me-2 fs-2"></i> Similar Products
+        </h3>
+        <div class="scroll-row" id="similarProducts">
+            <!-- Injected via JS -->
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container px-4 px-lg-5 text-center text-muted">
+            <p>© 2030 AntiGravity Platform. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- App Logic -->
+    <script src="js/app.js"></script>
+    <script src="js/shared.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/store.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const productId = urlParams.get('id');
+            if (productId) {
+                renderProductDetails(productId);
+            } else {
+                document.getElementById('productContainer').innerHTML = `<h3 class="text-center py-5 text-muted">Product Not Found!</h3>`;
+            }
+        });
+
+        function renderProductDetails(productId) {
+            const product = AppDB.getProducts().find(p => p.id === productId);
+            const container = document.getElementById('productContainer');
+            if (!product) {
+                 container.innerHTML = `<h3 class="text-center py-5 text-muted">Product Not Found!</h3>`;
+                 return;
+            }
+
+            const owner = AppDB.getOwners().find(o => o.id === product.ownerId);
+
+            // Images
+            const thumbsHTML = product.images.map((img, idx) => `
+                <img src="${img}" class="${idx===0?'active':''}" onclick="setMainImage(this, '${img}')" alt="thumb">
+            `).join('');
+
+            // Sizes
+            let sizesHTML = '';
+            if (product.sizes && product.sizes.length > 0) {
+                sizesHTML = `
+                <div class="mb-4 size-selector">
+                    <h6>Size: <span id="selectedSizeText" class="text-neon ms-2">${product.sizes[0]}</span></h6>
+                    ${product.sizes.map((s, i) => `
+                        <button class="btn ${i===0?'btn-neon':'btn-outline-secondary'} btn-sm" onclick="selectSize(this, '${s}')">${s}</button>
+                    `).join('')}
+                </div>`;
+            }
+
+            // Colors
+            let colorsHTML = '';
+            if (product.colors && product.colors.length > 0) {
+                colorsHTML = `
+                <div class="mb-4 color-selector">
+                    <h6>Color: <span id="selectedColorText" class="text-neon ms-2">${product.colors[0]}</span></h6>
+                    ${product.colors.map((c, i) => `
+                        <div class="color-swatch ${i===0?'active':''}" style="background-color: ${getColorHex(c)};" title="${c}" onclick="selectColor(this, '${c}')"></div>
+                    `).join('')}
+                </div>`;
+            }
+
+            // Stock
+            let stockHTML = `<span class="badge bg-success mb-3">In Stock (${product.stock})</span>`;
+            if (product.stock === 0) stockHTML = `<span class="badge bg-danger mb-3">Out of Stock</span>`;
+            else if (product.stock < 10) stockHTML = `<span class="badge bg-warning text-dark mb-3">Low Stock Only ${product.stock} left</span>`;
+
+            container.innerHTML = `
+                <nav aria-label="breadcrumb">
+                  <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="index.html">Home</a></li>
+                    <li class="breadcrumb-item"><a href="index.html">Category</a></li>
+                    <li class="breadcrumb-item active text-white" aria-current="page">${product.title}</li>
+                  </ol>
+                </nav>
+
+                <div class="row g-5 mt-2">
+                    <!-- Gallery -->
+                    <div class="col-md-6 col-lg-5">
+                        <div class="gallery-main mb-3 bg-white d-flex justify-content-center border border-secondary rounded">
+                            <img src="${product.images[0]}" id="mainProductImage" alt="${product.title}">
+                        </div>
+                        <div class="gallery-thumbs d-flex gap-2">
+                            ${thumbsHTML}
+                        </div>
+                    </div>
+
+                    <!-- Details -->
+                    <div class="col-md-6 col-lg-7">
+                        ${stockHTML}
+                        <h2 class="fw-bold mb-2">${product.title}</h2>
+                        <div class="text-muted text-uppercase small mb-3">By: ${owner ? owner.shopName : 'Unknown'} | Category: ${product.category}</div>
+                        
+                        <div class="d-flex align-items-baseline mb-4">
+                            <h3 class="text-neon fw-bold mb-0 me-3">${formatCurrency(product.price)}</h3>
+                            ${product.discount > 0 ? `
+                                <h5 class="text-muted text-decoration-line-through mb-0 me-3">${formatCurrency(product.mrp)}</h5>
+                                <span class="badge bg-danger text-white rounded-pill px-3 py-2">Save ${product.discount}%</span>
+                            `: ''}
+                        </div>
+
+                        ${sizesHTML}
+                        ${colorsHTML}
+
+                        <div class="d-flex align-items-center mb-4 pb-4 border-bottom border-secondary">
+                            <div class="qty-stepper border border-secondary rounded p-1 me-3 bg-navy-light d-flex">
+                                <button class="btn btn-sm text-text" onclick="updateQty(-1)"><i class="bi bi-dash"></i></button>
+                                <input type="number" id="buyQty" class="form-control form-control-sm border-0 bg-transparent text-white text-center p-0" value="1" min="1" max="${product.stock}" readonly style="width: 40px;">
+                                <button class="btn btn-sm text-text" onclick="updateQty(1)"><i class="bi bi-plus"></i></button>
+                            </div>
+                            <button class="btn btn-neon px-4 py-2 me-3" onclick="addToCartFull('${product.id}')" ${product.stock===0?'disabled':''}>
+                                <i class="bi bi-cart-plus me-2"></i> Add to Cart
+                            </button>
+                            <button class="btn btn-outline-secondary rounded-circle py-2 px-3" onclick="toggleWishlist('${product.id}')" title="Wishlist">
+                                <i class="bi bi-heart fs-5"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Tabs -->
+                        <ul class="nav nav-tabs border-secondary mb-3" role="tablist">
+                          <li class="nav-item">
+                            <button class="nav-link active text-neon border-0 bg-transparent fw-bold" data-bs-toggle="tab" data-bs-target="#desc">Description</button>
+                          </li>
+                          <li class="nav-item">
+                            <button class="nav-link text-text border-0 bg-transparent" data-bs-toggle="tab" data-bs-target="#specs">Specifications</button>
+                          </li>
+                        </ul>
+                        <div class="tab-content text-muted lh-lg">
+                          <div class="tab-pane fade show active" id="desc">
+                                ${product.description}
+                          </div>
+                          <div class="tab-pane fade" id="specs">
+                                <ul>
+                                    <li>Tags: ${product.tags.join(', ')}</li>
+                                    <li>Added on: ${formatDate(product.createdAt)}</li>
+                                </ul>
+                          </div>
+                        </div>
+
+                    </div>
+                </div>
+            `;
+
+            // Load similar products
+            const similar = AppDB.getProducts().filter(p => p.category === product.category && p.id !== product.id && p.status === 'active');
+            renderProductScrollRow('similarProducts', similar);
+        }
+
+        function setMainImage(thumbEl, src) {
+            document.querySelectorAll('.gallery-thumbs img').forEach(img => img.classList.remove('active'));
+            thumbEl.classList.add('active');
+            document.getElementById('mainProductImage').src = src;
+        }
+
+        let currentSize = null;
+        function selectSize(btnEl, size) {
+            document.querySelectorAll('.size-selector .btn').forEach(btn => {
+                btn.classList.remove('btn-neon');
+                btn.classList.add('btn-outline-secondary');
+            });
+            btnEl.classList.remove('btn-outline-secondary');
+            btnEl.classList.add('btn-neon');
+            document.getElementById('selectedSizeText').textContent = size;
+            currentSize = size;
+        }
+
+        let currentColor = null;
+        function selectColor(divEl, color) {
+            document.querySelectorAll('.color-selector .color-swatch').forEach(div => div.classList.remove('active'));
+            divEl.classList.add('active');
+            document.getElementById('selectedColorText').textContent = color;
+            currentColor = color;
+        }
+
+        function getColorHex(colorName) {
+            const map = {'Black':'#000', 'White':'#fff', 'Red':'#f00', 'Blue':'#00f', 'Neon Green': '#06d6a0', 'Navy/Neon': '#151a2d'};
+            return map[colorName] || colorName;
+        }
+
+        function updateQty(change) {
+            const input = document.getElementById('buyQty');
+            let val = parseInt(input.value) + change;
+            const max = parseInt(input.max);
+            if(val < 1) val = 1;
+            if(val > max) val = max;
+            input.value = val;
+        }
+
+        function addToCartFull(productId) {
+            const session = Auth.getSession();
+            if (!session || session.role !== 'customer') {
+                Toast.show('Please login as a customer to add items to cart', 'warning');
+                setTimeout(() => window.location.href = 'login.html', 1500);
+                return;
+            }
+
+            const qty = parseInt(document.getElementById('buyQty').value);
+            const product = AppDB.getProducts().find(p => p.id === productId);
+            
+            // get selected or fallback to first
+            if(!currentSize && product.sizes && product.sizes.length > 0) currentSize = product.sizes[0];
+            if(!currentColor && product.colors && product.colors.length > 0) currentColor = product.colors[0];
+
+            let cart = JSON.parse(localStorage.getItem('ag_cart_' + session.userId)) || [];
+            
+            // Find existing matching exactly
+            let existingItem = cart.find(i => i.productId === productId && i.size === currentSize && i.color === currentColor);
+            if (existingItem) {
+                existingItem.qty += qty;
+            } else {
+                cart.push({
+                    productId: product.id,
+                    title: product.title,
+                    price: product.price,
+                    image: product.images[0],
+                    qty: qty,
+                    size: currentSize,
+                    color: currentColor,
+                });
+            }
+
+            localStorage.setItem('ag_cart_' + session.userId, JSON.stringify(cart));
+            Toast.show(`Added ${qty} items to cart!`, 'success');
+            updateNavbarState();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AntiGravity | Seller Dashboard</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h4 class="brand-glow mb-0">AntiGravity<span>⚡</span></h4>
+                <div class="text-muted small mt-1">Seller Central</div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="sidebar-nav-link active" data-section="dashboard"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+                <a href="#" class="sidebar-nav-link" data-section="products"><i class="bi bi-box-seam"></i> My Products</a>
+                <a href="#" class="sidebar-nav-link" data-section="add-product"><i class="bi bi-plus-circle"></i> Add Product</a>
+                <a href="#" class="sidebar-nav-link" data-section="orders"><i class="bi bi-cart-check"></i> Orders</a>
+                <a href="#" class="sidebar-nav-link" data-section="inventory"><i class="bi bi-stack"></i> Inventory</a>
+                <a href="#" class="sidebar-nav-link" data-section="analytics"><i class="bi bi-graph-up-arrow"></i> Analytics</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="d-flex align-items-center mb-3">
+                    <img src="" id="shopLogo" class="rounded-circle me-2" width="40" height="40" alt="Shop">
+                    <div>
+                        <div class="fw-bold small lh-1" id="shopName">Shop Name</div>
+                        <span class="badge bg-success" style="font-size: 0.6rem;">Active</span>
+                    </div>
+                </div>
+                <button class="btn btn-outline-danger btn-sm w-100" onclick="Auth.logout()"><i class="bi bi-box-arrow-right"></i> Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="d-flex align-items-center">
+                    <button class="btn btn-sm btn-outline-secondary d-md-none me-3"><i class="bi bi-list"></i></button>
+                    <h5 class="mb-0 fw-bold d-none d-md-block" id="topHeaderTitle">Dashboard</h5>
+                </div>
+                <div class="header-actions">
+                    <div class="position-relative">
+                        <i class="bi bi-bell fs-5 text-muted hover-white"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
+                    </div>
+                    <a href="index.html" target="_blank" class="btn btn-sm btn-outline-neon"><i class="bi bi-shop me-1"></i> View Store</a>
+                </div>
+            </header>
+
+            <!-- Dashboard Body -->
+            <div class="content-body">
+                
+                <!-- Section: Dashboard View -->
+                <section id="dashboard" class="dashboard-section active">
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6 col-xl-3">
+                            <div class="kpi-card">
+                                <div class="kpi-icon neon"><i class="bi bi-currency-rupee"></i></div>
+                                <div class="kpi-details">
+                                    <h6>Total Revenue</h6>
+                                    <h3 id="kpiRevenue">₹0</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-xl-3">
+                            <div class="kpi-card">
+                                <div class="kpi-icon"><i class="bi bi-cart"></i></div>
+                                <div class="kpi-details">
+                                    <h6>Total Orders</h6>
+                                    <h3 id="kpiOrders">0</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-xl-3">
+                            <div class="kpi-card">
+                                <div class="kpi-icon gold"><i class="bi bi-box"></i></div>
+                                <div class="kpi-details">
+                                    <h6>Active Products</h6>
+                                    <h3 id="kpiProducts">0</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-xl-3">
+                            <div class="kpi-card">
+                                <div class="kpi-icon"><i class="bi bi-clock-history"></i></div>
+                                <div class="kpi-details">
+                                    <h6>Pending Orders</h6>
+                                    <h3 id="kpiPending">0</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row g-4">
+                        <div class="col-lg-8">
+                            <div class="chart-container h-100">
+                                <h6 class="mb-4">Revenue (Last 30 Days)</h6>
+                                <canvas id="revenueChart" style="max-height: 300px;"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="chart-container h-100">
+                                <h6 class="mb-4">Orders by Status</h6>
+                                <canvas id="statusChart" style="max-height: 250px;"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Low Stock Alerts -->
+                    <div class="mt-4 glass-panel p-4">
+                        <h6 class="mb-3 text-warning"><i class="bi bi-exclamation-triangle"></i> Low Stock Alerts</h6>
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover mb-0">
+                                <thead><tr><th>Product</th><th>SKU / ID</th><th>Stock</th><th>Action</th></tr></thead>
+                                <tbody id="lowStockTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section: My Products -->
+                <section id="products" class="dashboard-section">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <input type="text" class="form-control w-25" placeholder="Search products..." id="searchProducts">
+                        <button class="btn btn-neon" onclick="switchSection('add-product')">+ Add New</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover mb-0 align-middle">
+                            <thead class="table-light text-dark">
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Title</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Stock</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTableBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Section: Add Product -->
+                <section id="add-product" class="dashboard-section">
+                    <div class="glass-panel p-4">
+                        <form id="addProductForm">
+                            <div class="row g-4">
+                                <!-- Left Form -->
+                                <div class="col-lg-8">
+                                    <h6 class="mb-3 text-neon border-bottom border-secondary pb-2">Basic Info</h6>
+                                    <div class="mb-3">
+                                        <label class="form-label">Product Title</label>
+                                        <input type="text" class="form-control" id="p_title" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Description</label>
+                                        <textarea class="form-control" id="p_desc" rows="4" required></textarea>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Category</label>
+                                            <input type="text" class="form-control" id="p_category" readonly disabled>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Tags (comma separated)</label>
+                                            <input type="text" class="form-control" id="p_tags" placeholder="cyberpunk, jacket">
+                                        </div>
+                                    </div>
+                                    <h6 class="mb-3 mt-4 text-neon border-bottom border-secondary pb-2">Pricing & Inventory</h6>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">Selling Price (₹)</label>
+                                            <input type="number" class="form-control" id="p_price" required min="1">
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">MRP (₹)</label>
+                                            <input type="number" class="form-control" id="p_mrp" required min="1">
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">Stock Qty</label>
+                                            <input type="number" class="form-control" id="p_stock" required min="0">
+                                        </div>
+                                    </div>
+                                    
+                                    <h6 class="mb-3 mt-4 text-neon border-bottom border-secondary pb-2">Variants</h6>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Sizes (comma separated, e.g. S,M,L)</label>
+                                            <input type="text" class="form-control" id="p_sizes">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Colors (comma separated)</label>
+                                            <input type="text" class="form-control" id="p_colors">
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Right Form (Images) -->
+                                <div class="col-lg-4">
+                                    <h6 class="mb-3 text-neon border-bottom border-secondary pb-2">Media</h6>
+                                    <div class="image-upload-box" id="imgUploadTarget">
+                                        <i class="bi bi-cloud-arrow-up fs-1 text-muted"></i>
+                                        <p class="mt-2 text-muted mb-0">Click or drag images here</p>
+                                        <small class="text-secondary">(For demo, type Image URL below)</small>
+                                    </div>
+                                    <div class="mt-3 d-flex">
+                                        <input type="text" id="imgUrlInput" class="form-control form-control-sm me-2" placeholder="Image URL">
+                                        <button type="button" class="btn btn-sm btn-outline-neon" onclick="addImageUrl()">Add</button>
+                                    </div>
+                                    <div class="preview-thumbnails" id="imgPreviewTarget"></div>
+                                    
+                                    <div class="mt-5">
+                                        <label class="form-label">Status</label>
+                                        <select class="form-select mb-4" id="p_status">
+                                            <option value="active">Active (Visible)</option>
+                                            <option value="draft">Draft (Hidden)</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Save Product</button>
+                                        <button type="button" class="btn btn-outline-secondary w-100 py-2 mt-2" onclick="switchSection('products')">Cancel</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- Section: Orders -->
+                <section id="orders" class="dashboard-section">
+                     <ul class="nav nav-tabs border-secondary mb-4" id="ordersTabs">
+                          <li class="nav-item"><a class="nav-link active bg-transparent border-0 text-neon fw-bold" href="#" data-filter="all">All Orders</a></li>
+                          <li class="nav-item"><a class="nav-link bg-transparent border-0 text-muted" href="#" data-filter="placed">New</a></li>
+                          <li class="nav-item"><a class="nav-link bg-transparent border-0 text-muted" href="#" data-filter="confirmed">Processing</a></li>
+                          <li class="nav-item"><a class="nav-link bg-transparent border-0 text-muted" href="#" data-filter="shipped">Shipped</a></li>
+                     </ul>
+                     <div class="table-responsive">
+                        <table class="table table-dark table-hover mb-0 align-middle">
+                            <thead class="table-light text-dark">
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Date</th>
+                                    <th>Customer ID</th>
+                                    <th>Items</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTableBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Section: Inventory -->
+                <section id="inventory" class="dashboard-section">
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-4">
+                            <div class="kpi-card bg-danger border-0">
+                                <div class="text-white w-100 text-center">
+                                    <h2 id="invOutOfStock">0</h2>
+                                    <small>Out of Stock</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="kpi-card bg-warning border-0">
+                                <div class="text-dark w-100 text-center">
+                                    <h2 id="invLowStock">0</h2>
+                                    <small>Low Stock (<10)</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="kpi-card bg-success border-0">
+                                <div class="text-white w-100 text-center">
+                                    <h2 id="invHealthy">0</h2>
+                                    <small>Adequate Stock</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-dark mb-0 align-middle">
+                            <thead><tr><th>Product Title</th><th>Current Stock</th><th>Quick Update</th></tr></thead>
+                            <tbody id="inventoryTableBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Section: Analytics -->
+                <section id="analytics" class="dashboard-section">
+                    <div class="row g-4">
+                        <div class="col-lg-6">
+                            <div class="chart-container h-100">
+                                <h6 class="mb-4">Top Selling Products</h6>
+                                <canvas id="topProductsChart" style="max-height: 300px;"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="chart-container h-100">
+                                <h6 class="mb-4">Sales by Category (Mock)</h6>
+                                <canvas id="categorySalesChart" style="max-height: 300px;"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Order Update Modal -->
+    <div class="modal fade" id="orderUpdateModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Update Order <span id="u_orderId" class="text-neon ms-2"></span></h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+              <label class="form-label">Update Status</label>
+              <select class="form-select mb-3" id="u_orderStatus">
+                  <option value="placed">Placed (New)</option>
+                  <option value="confirmed">Confirmed (Processing)</option>
+                  <option value="shipped">Shipped</option>
+                  <option value="delivered">Delivered</option>
+                  <option value="cancelled">Cancelled</option>
+              </select>
+              <button class="btn btn-primary w-100" onclick="OwnerLogic.saveOrderStatus()">Update</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- App Logic -->
+    <script src="js/app.js"></script>
+    <script src="js/shared.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/owner.js"></script>
+
+</body>
+</html>

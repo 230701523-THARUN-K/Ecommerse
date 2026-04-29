@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Products | AntiGravity</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/store.css">
+    <style>
+        /* Minimalist scrollbar for our "RecyclerView" container if we wanted a scrollable div */
+        /* For standard web pages, the window scroll is preferred, but we will add a grid layout */
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg store-navbar sticky-top py-3">
+        <div class="container-fluid px-4 px-lg-5">
+            <a class="navbar-brand brand-glow" href="index.html">AntiGravity<span>⚡</span></a>
+            
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <i class="bi bi-list text-neon fs-2"></i>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <form class="d-flex mx-auto mega-search my-3 my-lg-0" role="search" id="searchForm">
+                    <i class="bi bi-search search-icon"></i>
+                    <input class="form-control" type="search" placeholder="Search by name, brand, or category..." aria-label="Search" id="searchInput">
+                </form>
+
+                <div class="d-flex align-items-center ms-auto">
+                    <a href="profile.html#wishlist" class="nav-icon-btn">
+                        <i class="bi bi-heart"></i>
+                        <span class="badge-count" id="wishlist-count">0</span>
+                    </a>
+                    <a href="cart.html" class="nav-icon-btn ms-4">
+                        <i class="bi bi-bag"></i>
+                        <span class="badge-count" id="cart-count">0</span>
+                    </a>
+                    
+                    <a href="login.html" class="btn btn-neon ms-4" id="nav-login-link">Log In / Register</a>
+                    
+                    <div class="dropdown ms-4" id="nav-profile-dropdown" style="display: none;">
+                        <a class="nav-link dropdown-toggle text-text d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle fs-4 me-2 text-neon"></i>
+                            <span id="nav-user-name" class="fw-bold d-none d-lg-inline">Profile</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end bg-navy-light border-secondary">
+                            <li><a class="dropdown-item text-text" href="orders.html"><i class="bi bi-box me-2"></i>My Orders</a></li>
+                            <li><a class="dropdown-item text-text" href="profile.html"><i class="bi bi-person-gear me-2"></i>Settings</a></li>
+                            <li><hr class="dropdown-divider border-secondary"></li>
+                            <li><a class="dropdown-item text-danger" href="#" onclick="Auth.logout()"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid px-4 px-lg-5 my-5">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h2 class="text-uppercase mb-1" style="letter-spacing: 2px;">Product Listing</h2>
+                <p class="text-muted">Browse our entire collection</p>
+            </div>
+            
+            <div class="d-flex gap-3">
+                <select id="filterCategory" class="form-select bg-navy border-secondary text-text" style="width: 200px;">
+                    <option value="All">All Categories</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Clothing">Clothing</option>
+                    <option value="Footwear">Footwear</option>
+                    <option value="Home">Home</option>
+                    <option value="Beauty">Beauty</option>
+                    <option value="Sports">Sports</option>
+                    <option value="Books">Books</option>
+                </select>
+                <select id="sortList" class="form-select bg-navy border-secondary text-text" style="width: 200px;">
+                    <option value="default">Sort By: Recommended</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="newest">Newest Arrivals</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- The "RecyclerView" container to render dynamic lists -->
+        <div class="row g-4" id="recyclerViewContainer">
+            <!-- Items injected by JS -->
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container px-4 px-lg-5">
+            <p class="text-center text-muted mb-0">© 2030 AntiGravity Platform. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- App Logic -->
+    <script src="js/app.js"></script>
+    <script src="js/shared.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/store.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const recyclerContainer = document.getElementById('recyclerViewContainer');
+            const filterCategory = document.getElementById('filterCategory');
+            const sortList = document.selectElementById || document.getElementById('sortList');
+            
+            let allProducts = AppDB.getProducts().filter(p => p.status === 'active');
+
+            function renderRecyclerView(products) {
+                if (products.length === 0) {
+                    recyclerContainer.innerHTML = `<div class="col-12"><div class="glass-panel text-center p-5 text-muted">No products found matching criteria.</div></div>`;
+                    return;
+                }
+                
+                // Re-using createProductCardHtml from store.js to ensure consistent UI
+                recyclerContainer.innerHTML = products.map(p => `
+                    <div class="col-sm-6 col-md-4 col-lg-3 col-xl-2">
+                        ${createProductCardHtml(p, false)}
+                    </div>
+                `).join('');
+            }
+
+            function updateList() {
+                let filtered = [...allProducts];
+                const cat = filterCategory.value;
+                const sort = sortList.value;
+
+                if (cat !== 'All') {
+                    filtered = filtered.filter(p => p.category === cat);
+                }
+
+                if (sort === 'price-low') {
+                    filtered.sort((a, b) => a.price - b.price);
+                } else if (sort === 'price-high') {
+                    filtered.sort((a, b) => b.price - a.price);
+                } else if (sort === 'newest') {
+                    filtered.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                }
+
+                renderRecyclerView(filtered);
+            }
+
+            filterCategory.addEventListener('change', updateList);
+            sortList.addEventListener('change', updateList);
+
+            // Initial render
+            renderRecyclerView(allProducts);
+        });
+    </script>
+</body>
+</html>
